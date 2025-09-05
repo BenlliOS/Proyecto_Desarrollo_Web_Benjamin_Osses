@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Form Validation</title>
+    <link rel="stylesheet" type="text/css" href="./agregar_aviso_styles.css">
+</head>
+<body>
+    <div class="main-container">
+        <div id="val-box" hidden>
+            <h2 id="val-msg"></h2>
+            <ul id="val-list"></ul>
+        </div>
+        <form name="myForm" method="post" enctype="multipart/form-data">
+            <h3> Ubicación</h3>
+
+                
+                <label for="region">Región</label>
+                <select name="region" id="region" required>
+                    <option value="">Seleccione una Región</option>
+                </select><br>
+
+
+
+                <label for = "comuna">Comuna</label>
+                <select name="comuna" id="comuna" required>
+                    <option value="">Seleccione una Comuna</option>
+                </select><br>  
+
+                <label for = "Sector">Sector</label>
+                <input type="text" name="sector" id="sector" minlength="15" maxlength="80"><br>
+
+
+            <h3> Contacto</h3>
+
+                <label for="nombre">Nombre</label>
+                <input type="nombre" name="nombre" id="nombre" minlength="15" maxlength="80"><br>
+
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email" minlength="15" required><br>
+
+                <label for="phone">Número de Celular</label>
+                <input type="tel" name="phone" id="phone" minlength="8" required><br>
+
+                <label for="contacto">Contacto</label>
+                <select name="contacto" id="contacto" required>
+                    <option value="">Seleccione Contacto</option>
+                </select><br>       
+                
+
+            <h3> Información Mascota</h3>
+
+                <label for="tipo">Tipo</label>
+                <select name="tipo" id="tipo" required>
+                    <option value="">Seleccione Tipo</option>
+                </select><br>           
+                
+                <label for="cantidad">Cantidad</label>
+                <input type="number" name="cantidad" id="cantidad" minlength="8" required><br>
+
+                <label for="edad">Edad</label>
+                <input type="number" name="edad" id="edad" minlength="8" required><br>
+
+                <label for="unidad">Unidad de Medida de Edad</label>
+                <select name="unidad" id="unidad" required>
+                    <option value="">Seleccione Unidad</option>
+                </select><br> 
+
+                <label for="fechaEntrega">Fecha Disponible para Entrega</label>
+                <input type="datetime-local" name="fechaEntrega" id="fechaEntrega" minlength="8" required><br>                
+
+                <label for="descripcion"></label>Descripción</label>
+                <textarea name="descripcion" id="descripcion" rows="4" cols="50" ></textarea><br>
+
+
+
+
+                <label for="foto">Foto</label>
+                <input type="file" name="foto" id="foto" multiple accept="image/*,.pdf" required><br>
+
+
+
+
+            <button id="submit-btn" type="button">Enviar</button>
+        </form>
+    </div>
+    <script src="./js/select.js"></script>
+    <script src="./js/validation.js"></script>
+</body>
+</html>
