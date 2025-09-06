@@ -1,0 +1,19 @@
+        body {
+        font-family: sans-serif;
+        text-align: center;
+        }
+        .gallery {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 20px;
+        }
+        .gallery img {
+        width: 200px;   
+        height: auto;
+        border-radius: 8px;
+        }
+        figcaption {
+        font-size: 0.9rem;
+        margin-top: 6px;
+        }

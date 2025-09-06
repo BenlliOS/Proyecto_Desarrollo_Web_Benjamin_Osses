@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html>
-<head>
-	<title>Form Validation</title>
-    <link rel="stylesheet" type="text/css" href="./agregar_aviso_styles.css">
-</head>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Centro de Adopción</title>
+        <link rel="stylesheet" type="text/css" href="agregar_aviso_styles.css">
+    </head>
 <body>
     <div class="main-container">
         <div id="val-box" hidden>
@@ -11,6 +12,8 @@
             <ul id="val-list"></ul>
         </div>
         <form name="myForm" method="post" enctype="multipart/form-data">
+            <h3> Agregar Aviso de Adopción </h3>
+            
             <h3> Ubicación</h3>
 
                 
@@ -26,39 +29,43 @@
                     <option value="">Seleccione una Comuna</option>
                 </select><br>  
 
-                <label for = "Sector">Sector</label>
+                <label for = "sector">Sector</label>
                 <input type="text" name="sector" id="sector" minlength="15" maxlength="80"><br>
 
 
             <h3> Contacto</h3>
 
                 <label for="nombre">Nombre</label>
-                <input type="nombre" name="nombre" id="nombre" minlength="15" maxlength="80"><br>
+                <input type="text" name="nombre" id="nombre" minlength="15" maxlength="80"><br>
 
                 <label for="email">Email</label>
                 <input type="email" name="email" id="email" minlength="15" required><br>
 
                 <label for="phone">Número de Celular</label>
-                <input type="tel" name="phone" id="phone" minlength="8" required><br>
+                <input type="tel" name="phone" id="phone" minlength="8"><br>
 
                 <label for="contacto">Contacto</label>
-                <select name="contacto" id="contacto" required>
-                    <option value="">Seleccione Contacto</option>
+                <select name="contacto" id="contacto" multiple size="4">
+                    <option value="">Seleccione una opción</option>
                 </select><br>       
                 
+                <label for="comments" style="display: none;">ID de contacto o URL</label>
+                <textarea name="comments" id="comments" rows="4" cols="50" style="display: none;"></textarea><br>                
 
             <h3> Información Mascota</h3>
-
+ 
                 <label for="tipo">Tipo</label>
                 <select name="tipo" id="tipo" required>
                     <option value="">Seleccione Tipo</option>
+                    <option value="perro">Perro</option>
+                    <option value="gato">Gato</option>
                 </select><br>           
                 
                 <label for="cantidad">Cantidad</label>
-                <input type="number" name="cantidad" id="cantidad" minlength="8" required><br>
+                <input type="number" name="cantidad" id="cantidad" min="1" required><br>
 
                 <label for="edad">Edad</label>
-                <input type="number" name="edad" id="edad" minlength="8" required><br>
+                <input type="number" name="edad" id="edad" min="1" required><br>
 
                 <label for="unidad">Unidad de Medida de Edad</label>
                 <select name="unidad" id="unidad" required>
@@ -66,9 +73,9 @@
                 </select><br> 
 
                 <label for="fechaEntrega">Fecha Disponible para Entrega</label>
-                <input type="datetime-local" name="fechaEntrega" id="fechaEntrega" minlength="8" required><br>                
+                <input type="datetime-local" name="fechaEntrega" id="fechaEntrega" required><br>                
 
-                <label for="descripcion"></label>Descripción</label>
+                <label for="descripcion">Descripción</label>
                 <textarea name="descripcion" id="descripcion" rows="4" cols="50" ></textarea><br>
 
 
@@ -83,7 +90,7 @@
             <button id="submit-btn" type="button">Enviar</button>
         </form>
     </div>
-    <script src="./js/select.js"></script>
-    <script src="./js/validation.js"></script>
+    <script src="/js_agregar_aviso/select.js"></script>
+    <script src="/js_agregar_aviso/validation.js"></script>
 </body>
 </html>

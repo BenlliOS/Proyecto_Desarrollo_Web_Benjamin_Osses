@@ -1,14 +1,15 @@
 const validateSelect = (select) => {
   if(!select) return false;
   return true
-}
+};
 
 
 const validateSector = (sector) => {
-  if(!sector) return false;
-  let lengthValid = sector.trim().length <= 100;
+  if(sector.trim() || !sector === "") return true;
+  
+  return sector.trim().length <= 100;
 
-}
+};
 
 const validateNombre = (nombre) => {
   if(!nombre) return false;
@@ -17,26 +18,12 @@ const validateNombre = (nombre) => {
   return lengthValid;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const validateEmail = (email) => {
   if (!email) return false;
-  let lengthValid = (email.length > 10) && (email.length <= 100);
+  let lengthValid = (email.length <= 100);
 
   // validamos el formato
-  let re = /^    [\w.]+   @   [a-zA-Z_]+?   \.   [a-zA-Z]{2,3}    $/;
+  let re = /^  [^\s@]+@[^\s@]+\.[^\s@]+  $/;
   let formatValid = re.test(email);
 
   // devolvemos la lógica AND de las validaciones.
@@ -45,16 +32,16 @@ const validateEmail = (email) => {
 
 
 const validatePhoneNumber = (phoneNumber) => {
-  if (!phoneNumber) return false;
-  // validación de longitud
-  let lengthValid = phoneNumber.length >= 8;
+  if (!phoneNumber || phoneNumber.trim() ==="") return true;
+
+
 
   // validación de formato
-  let re = /^  [0-9]+  $/;
+  const re = /^\+\d{1,3}\.\d{8,9}$/;
   let formatValid = re.test(phoneNumber);
 
-  // devolvemos la lógica AND de las validaciones.
-  return lengthValid && formatValid;
+
+  return formatValid;
 };
 
 const validateFiles = (files) => {
@@ -77,15 +64,62 @@ const validateFiles = (files) => {
 };
 
 
+
+const validateFecha = (fecha) => {
+  if (!fecha) return false;
+
+
+  const fechaActual = new Date();
+  const fechaSeleccionada = new Date(fechaString)
+  if(fecha < fechaActual) return false;
+
+  return true;
+
+
+
+};
+
+const validateNumeroMinimo = (numero) => {
+  if (!numero) return false; 
+
+  const num = parseInt(numero, 10);
+
+  return !isNaN(num) && num >= 1&& Number.isInteger(num);
+};
+
+const validateIdRedSocial = (id) => {
+
+    if (!id || id.trim() === "") {
+        return true;
+    }
+
+    const length = id.trim().length;
+    return length >= 4 && length <= 50;
+};
+
+const validateDescripcion = (descripcion) => {
+  if (!descripcion) return true;
+
+  return true;
+};
 const validateForm = () => {
   // obtener elementos del DOM usando el nombre del formulario.
   let myForm = document.forms["myForm"];
+  let region = myForm["region"].value;
+  let comuna = myForm["comuna"].value;
+  let sector = myForm["sector"].value;
+  let nombre = myForm["nombre"].value;
   let email = myForm["email"].value;
   let phoneNumber = myForm["phone"].value;
-  let name = myForm["nombre"].value;
-  let files = myForm["files"].files;
-  let department = myForm["select-department"].value;
-  let curso = myForm["select-course"].value;
+
+  let contacto = myForm["contacto"].files;
+  let tipo = myForm["tipo"].value;
+  let cantidad = myForm["cantidad"].value;
+  let edad = myForm["edad"].value;
+  let unidad = myForm["unidad"].value;
+  let fechaEntrega = myForm["fechaEntrega"].value;
+  let descripcion = myForm["descripcion"].value;
+  let foto = myForm["foto"].file;
 
   // variables auxiliares de validación y función.
   let invalidInputs = [];
@@ -96,24 +130,48 @@ const validateForm = () => {
   };
 
   // lógica de validación
-  if (!validateName(name)) {
+  if (!validateSelect(region)) {
+    setInvalidInput("Region");
+  };
+  if (!validateSelect(comuna)) {
+    setInvalidInput("Comuna");
+  };
+  if (!validateSector(sector)) {
+    setInvalidInput("Sector");
+  };
+  if (!validateNombre(nombre)) {
     setInvalidInput("Nombre");
-  }
+  };
   if (!validateEmail(email)) {
     setInvalidInput("Email");
-  }
+  };
   if (!validatePhoneNumber(phoneNumber)) {
-    setInvalidInput("Número");
-  }
-  if (!validateFiles(files)) {
-    setInvalidInput("Fotos");
-  }
-  if (!validateSelect(department)) {
-    setInvalidInput("Departamento");
-  }
-  if (!validateSelect(curso)) {
-    setInvalidInput("Curso");
-  }
+    setInvalidInput("Número de Celular");
+  };
+  if (!validateFecha(fechaEntrega)) {
+    setInvalidInput("Fecha");
+  };
+  if (!validateIdRedSocial(contacto)) {
+    setInvalidInput("ID de Red Social")
+  };
+  if (!validateSelect(tipo)) {
+    setInvalidInput("Tipo de mascota")
+  };
+  if (!validateNumeroMinimo(cantidad)) {
+    setInvalidInput("Cantidad")
+  };
+  if (!validateNumeroMinimo(edad)) {
+    setInvalidInput("Edad")
+  };
+  if (!validateSelect(unidad)) {
+    setInvalidInput("Unidad de medida de edad")
+  };
+  if (!validateFiles(foto)) {
+    setInvalidInput("Fotos")
+  };
+  if (!validateDescripcion(descripcion)) {
+    setInvalidInput("Descripción")
+  };
 
   // finalmente mostrar la validación
   let validationBox = document.getElementById("val-box");
