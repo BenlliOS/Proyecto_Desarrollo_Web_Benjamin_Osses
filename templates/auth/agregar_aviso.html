@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es"> <head>
+    <title>Formulario de Aviso</title>
+    <style>
+        .form-group {
+            margin-bottom: 15px; 
+        }
+        label {
+            display: block; 
+            margin-bottom: 5px;
+        }
+
+        .button-link {
+            display: inline-block;
+            padding: 8px 15px;
+            background-color: #f0f0f0;
+            color: #333;
+            text-decoration: none;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .button-link:hover {
+            background-color: #e0e0e0;
+        }
+        .error-message{
+    background-color: #f8d7da; 
+    color: #721c24; 
+    border: 1px solid #f5c6cb; 
+    padding: 15px; 
+    border-radius: 5px; 
+    font-size: 16px; 
+    margin: 20px 0; 
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <a href="{{url_for('index')}}" class="button-link">Volver</a>
+
+        {% if errores %}
+            <ul class="error-message">
+                <li>{{ errores }}</li>
+            </ul>
+        {% endif %}
+
+        <form name="myForm" action="/agregar_aviso" method="post" enctype="multipart/form-data">
+            <h3>Ubicación</h3>
+            
+            <div class="form-group">
+                <label for="region">Región</label>
+                <select name="region" id="region">
+                    <option value="">Seleccione una Región</option>
+                    {% for region in regiones %}
+                    <option value="{{ region }}">{{ region }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="comuna">Comuna</label>
+                <select name="comuna" id="comuna" disabled>
+                    <option value="">Seleccione una Comuna</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="sector">Sector</label>
+                <input type="text" name="sector" id="sector" maxlength="100">
+            </div>
+
+            <h3>Contacto</h3>
+            <div class="form-group">
+                <label for="nombre">Nombre</label>
+                <input type="text" name="nombre" id="nombre" maxlength="80">
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email" maxlength="100">
+            </div>
+            <div class="form-group">
+                <label for="phone">Celular</label>
+                <input type="text" name="phone" id="phone" maxlength="15">
+            </div>
+            <div class="form-group">
+                <label for="contacto">Formas de Contacto</label>
+                <select name="contacto" id="contacto">
+                    <option value="">Seleccione un Contacto</option>    
+                    <option value="whatsapp">whatsapp</option>
+                    <option value="telegram">telegram</option>
+                    <option value="X">X</option>
+                    <option value="instagram">instagram</option>
+                    <option value="otra">otra</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="identificador">ID o URL de contacto</label>
+                <textarea name="identificador" id="identificador" rows="4" cols="50" maxlength="500"></textarea>
+            </div>
+
+            <h3>Detalles del Aviso</h3>
+            <div class="form-group">
+                <label for="tipo">Tipo</label>
+                <select name="tipo" id="tipo">
+                    <option value="">Seleccione Tipo</option>
+                    <option value="gato">Gato</option>
+                    <option value="perro">Perro</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="cantidad">Cantidad</label>
+                <input type="number" name="cantidad" id="cantidad" min="1">
+            </div>
+
+            <div class="form-group">
+                <label for="edad">Edad</label>
+                <input type="number" name="edad" id="edad" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="unidad">Unidad de Medida de Edad</label>
+                <select name="unidad" id="unidad">
+                    <option value="">Seleccione Unidad</option>
+                    <option value="m">Meses</option>
+                    <option value="a">Años</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="fechaEntrega">Fecha Disponible para Entrega</label>
+                <input type="datetime-local" name="fechaEntrega" id="fechaEntrega">
+            </div>
+
+            <div class="form-group">
+                <label for="descripcion">Descripción</label>
+                <textarea name="descripcion" id="descripcion" rows="4" cols="50" maxlength="500"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="foto">Foto</label>
+                <input type="file" name="foto" id="foto" multiple accept="image/*">
+            </div>
+
+            <button id="submit-btn" type="submit">Enviar</button>
+        </form>
+    </div>
+
+    <script>
+
+        //hola chaval sé que esto da error pero flask se encarga :D
+        const comunasPorRegion = {{ comunas | tojson }};
+
+        const regionSelect = document.getElementById('region');
+        const comunaSelect = document.getElementById('comuna');
+
+        regionSelect.addEventListener('change', function() {
+            const selectedRegion = this.value;
+            comunaSelect.innerHTML = '<option value="">Seleccione una Comuna</option>';
+
+            if (selectedRegion && comunasPorRegion[selectedRegion]) {
+                comunaSelect.disabled = false;
+                const comunas = comunasPorRegion[selectedRegion];
+                comunas.forEach(function(comuna) {
+                    const option = document.createElement('option');
+                    option.value = comuna;
+                    option.textContent = comuna;
+                    comunaSelect.appendChild(option);
+                });
+            } else {
+                comunaSelect.disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>
