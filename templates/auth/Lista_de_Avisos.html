@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Centro de Adopción - Listado</title>
+    <style> 
+        body { font-family: sans-serif; }
+        .inicio { text-align: center; }
+        table { border-collapse: collapse; margin-top: 15px; width: 90%; margin-left: auto; margin-right: auto;}
+        th, td { border: 1px solid black; padding: 8px; text-align: center; vertical-align: middle; }
+        th { border: 2px solid black; background-color: #e9e9e9; }
+        .pagination { margin-top: 20px; }
+        .pagination a, .pagination span { margin: 0 5px; text-decoration: none; padding: 8px 12px; border: 1px solid #ddd; color: #333; }
+        .pagination .disabled { color: #ccc; cursor: not-allowed; }
+        .pagination .current { font-weight: bold; background-color: #f0f0f0; }
+
+
+        .button-link {
+            display: inline-block;
+            padding: 6px 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        .button-link:hover {
+            background-color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <a href="{{url_for('index')}}" class="button-link">Volver</a>
+
+    <div class="inicio" id="listadoAvisos">
+        <h3> Listado de Avisos de Adopción </h3>
+        {% if data %}
+            <table>
+                <tr>
+                    <th>Fecha de Publicación</th><th>Fecha de Entrega</th><th>Comuna</th><th>Sector</th><th>Descripción</th><th>Nombre Contacto</th><th>Foto</th>
+                </tr>
+                {% for aviso in data %}
+                    <tr>
+                        <td>{{aviso.fecha_ingreso}}</td>
+                        <td>{{aviso.fecha_entrega}}</td>
+                        <td>{{aviso.comuna}}</td>
+                        <td>{{aviso.sector}}</td>
+                        <td><p style="text-align: center;">{{aviso.cantidad}} {{aviso.tipo}}</p> <p style="text-align: center;">{{aviso.edad}} {{aviso.unidad}}</p></td>
+                        <td>{{aviso.nombre}} / {{aviso.contacto_nombre}}: {{aviso.contacto_id}}</td>
+                        <td><img src = "{{ url_for('static', filename='uploads/' + aviso.foto_nombre) }}" alt = "{{ aviso.foto_nombre }}" style="width:200px;height:150px;"></td>
+                    </tr>
+                {% endfor %}
+            </table> 
+            
+            <div class="pagination">
+                {% if page > 1 %}
+                    <a href="{{ url_for('lista_de_avisos', page=page-1) }}">« Anterior</a>
+                {% else %}
+                    <span class="disabled">« Anterior</span>
+                {% endif %}
+
+                <span class="current">Página {{ page }} de {{ total_pages }}</span>
+
+                {% if page < total_pages %}
+                    <a href="{{ url_for('lista_de_avisos', page=page+1) }}">Siguiente »</a>
+                {% else %}
+                    <span class="disabled">Siguiente »</span>
+                {% endif %}
+            </div>
+
+        {% else %}
+            <h3> No hay ningun Anuncio Publicado </h3>
+        {% endif %}
+    </div>
+</body>
+</html>
