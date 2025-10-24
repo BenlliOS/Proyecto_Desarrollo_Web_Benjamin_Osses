@@ -44,7 +44,7 @@
                     <th>Fecha de Publicación</th><th>Fecha de Entrega</th><th>Comuna</th><th>Sector</th><th>Descripción</th><th>Nombre Contacto</th><th>Foto</th>
                 </tr>
                 {% for aviso in data %}
-                    <tr>
+                    <tr onclick="window.location.href='{{ url_for('detalle_aviso', aviso_id=aviso.id) }}'">
                         <td>{{aviso.fecha_ingreso}}</td>
                         <td>{{aviso.fecha_entrega}}</td>
                         <td>{{aviso.comuna}}</td>
@@ -54,7 +54,7 @@
                         <td><img src = "{{ url_for('static', filename='uploads/' + aviso.foto_nombre) }}" alt = "{{ aviso.foto_nombre }}" style="width:200px;height:150px;"></td>
                     </tr>
                 {% endfor %}
-            </table> 
+            </table>
             
             <div class="pagination">
                 {% if page > 1 %}

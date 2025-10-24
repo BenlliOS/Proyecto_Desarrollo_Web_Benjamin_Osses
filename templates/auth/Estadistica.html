@@ -4,26 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Estadística</title>
+  
+  <script src="https://code.highcharts.com/highcharts.js"></script>
+  <link
+            rel="stylesheet"
+            type="text/css"
+            href="{{ url_for('static', filename='css/Estadistica.css')}}"
+        >
 </head>
 <body>
-    <h3>Estadistica</h3>
-
+    <h3>Estadística</h3>
 
   <main>
-    <section class="gallery" aria-label="Galería de tres imágenes en línea">
-      <figure>
-        <img src="/images/avisosXdia.png" alt="Imagen 1" />
-        <figcaption></figcaption>
-      </figure>
-      <figure>
-        <img src="/images/avisosXmes.png" alt="Imagen 2" />
-        <figcaption></figcaption>
-      </figure>
-      <figure>
-        <img src="/images/avisosXtipo.png" alt="Imagen 3" />
-        <figcaption></figcaption>
-      </figure>
-    </section>
+    <figure>
+      <div id="chart-container-dia" style="width:100%; height:400px;"></div>
+      <figcaption>Gráfico 1: Avisos por dia</figcaption>
+    </figure>
+    <figure>
+      <div id="chart-container-tipo" style="width:100%; height:400px;"></div>
+      <figcaption>Gráfico 2: Avisos por tipo de mascota</figcaption>
+    </figure>
+    <figure>
+      <div id="chart-container-mes" style="width:100%; height:400px;"></div>
+      <figcaption>Gráfico 3: Avisos por mes (Gatos vs Perros)</figcaption>
+    </figure>
   </main>
+
+  <a href="{{url_for('index')}}" class="button-link">Volver</a>
+
+  <script src="{{ url_for('static', filename='javascript/graficos.js') }}"></script>
 </body>
 </html>

@@ -1,10 +1,9 @@
 from flask import Flask, request, render_template, redirect, url_for, session, jsonify 
 from utils.validations import *
-
 from database.db import *
 import os
 from werkzeug.utils import secure_filename
-
+import time
 
 
 def guardar_foto(archivos_foto):
@@ -172,6 +171,7 @@ def lista_de_avisos():
             contacto_data = List.get("contacto[nombre,id]")
 
             data.append({
+                "id": List["id"],
                 "nombre":List["nombre"],
                 "fecha_ingreso": List["fecha_ingreso"],
                 "fecha_entrega":List["fecha_entrega"],
@@ -196,6 +196,116 @@ def lista_de_avisos():
 @app.route("/estadistica")
 def estadistica():
     return render_template("auth/Estadistica.html")
+
+
+@app.route("/api/stats/avisos-por-dia")
+def api_stats_dia():
+
+    datos = get_avisos_por_dia()
+
+    datos_grafico = []
+
+    for fila in datos:
+        fecha = int(time.mktime(fila[0].timetuple())) * 1000
+        cantidad = fila[1]
+
+        datos_grafico.append([fecha,cantidad])
+    return jsonify(datos_grafico)
+
+@app.route("/api/stats/avisos-por-tipo")
+def api_stats_tipo():
+
+    datos = get_avisos_por_tipo()
+
+    datos_grafico = []
+
+    for fila in datos:
+        nombre = fila[0]
+        valor = fila[1]
+        datos_grafico.append({"name": nombre, "y": valor})
+
+    return jsonify(datos_grafico)
+
+@app.route("/aviso/<int:aviso_id>",methods = ["GET"])
+def detalle_aviso(aviso_id):
+
+    aviso_data = get_aviso_by_id(aviso_id)
+        
+    if not aviso_data:
+        return redirect(url_for("lista_de_avisos"))
+
+    return render_template("auth/detalle_aviso.html", aviso=aviso_data)
+    
+@app.route("/api/aviso/<int:aviso_id>/comentario", methods=["POST"])
+def api_agregar_comentario(aviso_id):
+
+    data = request.get_json()
+    nombre = data.get("nombre")
+    texto = data.get("texto")
+
+
+    errores = []
+    if not nombre:
+        errores.append("El nombre es obligatorio.")
+    elif not (3 <= len(nombre) <= 80): 
+        errores.append("El nombre debe tener entre 3 y 80 caracteres.")
+
+    if not texto:
+        errores.append("El comentario es obligatorio.")
+    elif len(texto) < 5: 
+        errores.append("El comentario debe tener al menos 5 caracteres.")
+
+
+    if errores:
+        return jsonify({"success": False, "errors": errores}), 400
+
+
+    try:
+
+        crear_comentario(aviso_id=aviso_id, nombre=nombre, texto=texto)
+
+
+        from datetime import datetime
+        nuevo_comentario = {
+            "nombre": nombre,
+            "texto": texto,
+            "fecha": datetime.now().strftime('%Y-%m-%d %H:%M')
+        }
+        return jsonify({"success": True, "comentario": nuevo_comentario}), 201
+
+    except Exception as e:
+        return jsonify({"success": False, "errors": [str(e)]}), 500
+
+
+
+@app.route("/api/stats/avisos-por-mes-tipo")
+def api_stats_mes_tipo():
+
+    datos = get_avisos_por_mes()
+    
+    meses_nombres = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+    gatos_datos = [0] * 12
+    perros_datos = [0] * 12
+
+    for row in datos:
+        mes_index = int(row[0]) - 1 
+        tipo = row[1]
+        count = row[2]
+        
+        if tipo == 'gato':
+            gatos_datos[mes_index] = count
+        elif tipo == 'perro':
+            perros_datos[mes_index] = count
+            
+
+    datos_grafico = {
+        "categories": meses_nombres,
+        "series": [
+            {"name": "Gatos", "data": gatos_datos},
+            {"name": "Perros", "data": perros_datos}
+        ]
+    }
+    return jsonify(datos_grafico)
 
 if __name__ == "__main__":
     app.run(debug=True)
