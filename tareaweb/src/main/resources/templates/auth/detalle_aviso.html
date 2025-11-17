@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle de Adopción</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: auto; }
+        .fotos-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .foto-thumbnail { 
+            width: 320px; 
+            height: 240px; 
+            object-fit: cover; 
+            border: 1px solid #ccc;
+            cursor: pointer;
+        }
+        
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 800px; 
+            height: 600px;
+            max-width: 80%;
+            max-height: 80%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .modal-caption {
+            text-align: center;
+            color: #ccc;
+            padding: 10px 0;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .button-link {
+            display: inline-block;
+            padding: 6px 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <a href="{{ url_for('lista_de_avisos') }}" class="button-link">Volver al listado</a> 
+        <a href="{{ url_for('index') }}" class="button-link">Volver a la portada</a>
+
+        <h3>Detalle del Aviso: {{ aviso.cantidad }} {{ aviso.tipo }}(s)</h3>
+        
+        <p><strong>Fecha Publicación:</strong> {{ aviso.fecha_ingreso }}</p>
+        <p><strong>Fecha Entrega:</strong> {{ aviso.fecha_entrega }}</p>
+        <p><strong>Ubicación:</strong> {{ aviso.comuna }}, {{ aviso.sector }}</p>
+        <p><strong>Mascota:</strong> {{ aviso.tipo }}</p>
+        <p><strong>Cantidad:</strong> {{ aviso.cantidad }}</p>
+        <p><strong>Edad:</strong> {{ aviso.edad }} {{ aviso.unidad }}</p>
+        <p><strong>Descripción:</strong> {{ aviso.descripcion }}</p>
+        
+        <h4>Datos de Contacto</h4>
+        <p><strong>Nombre:</strong> {{ aviso.nombre }}</p>
+        <p><strong>Email:</strong> {{ aviso.email }}</p>
+        {% if aviso.celular %}
+            <p><strong>Celular:</strong> {{ aviso.celular }}</p>
+        {% endif %}
+        {% if aviso.contacto_id %}
+            <p><strong>{{ aviso.contacto_nombre }}:</strong> {{ aviso.contacto_id }}</p>
+        {% endif %}
+
+        <h4>Fotos</h4>
+        <div class="fotos-container">
+            {% for foto in aviso.fotos %}
+                <img src="{{ url_for('static', filename='uploads/' + foto.nombre) }}" 
+                     alt="{{ foto.nombre }}" 
+                     class="foto-thumbnail"
+                     onclick="mostrarFotoGrande(this.src, this.alt)">
+            {% else %}
+                <p>No hay fotos para este aviso.</p>
+            {% endfor %}
+        </div>
+        <div class="comentarios-section">
+
+    <h4>Deja un comentario</h4>
+    <form class="comentario-form" id="form-comentario">
+        <div id="comentario-errores" style="color: red; margin-bottom: 10px;"></div>
+
+        <div>
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre"> 
+        </div>
+        <div>
+            <label for="texto">Comentario:</label>
+            <textarea id="texto" name="texto" rows="4" cols="50"></textarea>
+        </div>
+        <button type="submit" class="button-link">Enviar Comentario</button>
+    </form>
+
+    <h4>Comentarios</h4>
+    <div class="lista-comentarios" id="lista-comentarios">
+        {% for comentario in aviso.comentarios %}
+            <div class="comentario">
+                <span class="comentario-header">{{ comentario.nombre }}</span>
+                <span class="comentario-fecha">{{ comentario.fecha.strftime('%Y-%m-%d %H:%M') }}</span>
+                <p class="comentario-texto">{{ comentario.texto }}</p>
+            </div>
+        {% else %}
+            <p id="sin-comentarios">No hay comentarios aún. ¡Sé el primero en comentar!</p>
+        {% endfor %}
+    </div>
+    </div>
+    </div>
+
+    <div id="modalFoto" class="modal">
+        <span class="modal-close" onclick="cerrarModal()">&times;</span>
+        <img class="modal-content" id="imgModalGrande" src="temp" alt="Imagen">
+        <div id="caption" class="modal-caption"></div>
+    </div>
+
+    <script>
+        var modal = document.getElementById("modalFoto");
+        var modalImg = document.getElementById("imgModalGrande");
+        var captionText = document.getElementById("caption");
+
+        function mostrarFotoGrande(src, alt) {
+            modal.style.display = "block";
+            modalImg.src = src;
+            captionText.innerHTML = alt;
+        }
+
+        function cerrarModal() {
+            modal.style.display = "none";
+        }
+        document.getElementById('form-comentario').addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+            
+            const form = event.target;
+            const nombreInput = document.getElementById('nombre');
+            const textoInput = document.getElementById('texto');
+            const errorDiv = document.getElementById('comentario-errores');
+            const listaComentarios = document.getElementById('lista-comentarios');
+
+            const nombre = nombreInput.value;
+            const texto = textoInput.value;
+            
+            errorDiv.innerHTML = '';
+
+            let erroresCliente = [];
+            if (nombre.length < 3 || nombre.length > 80) {
+                erroresCliente.push("Error con el nombre");
+            }
+            if (texto.length < 5) {
+                erroresCliente.push("Error con el comentario");
+            }
+
+            if (erroresCliente.length > 0) {
+                errorDiv.innerHTML = erroresCliente.join('<br>');
+                return; 
+            }
+
+            try {
+                const avisoId = {{ aviso.id | tojson }};
+                const response = await fetch(`/api/aviso/${avisoId}/comentario`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        nombre: nombre,
+                        texto: texto
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorDiv.innerHTML = data.errors.join('<br>');
+                } else {
+                    form.reset();
+                    
+                    const noComentarios = document.getElementById('sin-comentarios');
+                    if (noComentarios) {
+                        noComentarios.remove();
+                    }
+                    
+                    const nuevoComentario = data.comentario;
+                    const comentarioDiv = document.createElement('div');
+                    comentarioDiv.className = 'comentario';
+                    comentarioDiv.innerHTML = `
+                        <span class="comentario-header">${nuevoComentario.nombre}</span>
+                        <span class="comentario-fecha">${nuevoComentario.fecha}</span>
+                        <p class="comentario-texto">${nuevoComentario.texto}</p>
+                    `;
+                    
+                    listaComentarios.prepend(comentarioDiv);
+                }
+
+            } catch (error) {
+                console.error('Error en fetch:', error);
+                errorDiv.innerHTML = 'Error al conectar con el servidor';
+            }});
+    </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Centro de Adopción</title>
+        <link
+            rel="stylesheet"
+            type="text/css"
+            href="{{ url_for('static', filename='css/index.css')}}"
+        >
+    </head>
+    <body>
+        <div class = "inicio">
+            <h3> Bienvenido Al Centro de Adopción </h3>
+                <a href="{{url_for('agregar_aviso')}}" class="button-link">Agregar Aviso de Adopción</a>
+                <a href="{{url_for('lista_de_avisos')}}" class="button-link">Ver Listado de Adopciones</a>
+                <a href="{{url_for('estadistica')}}" class="button-link">Estadisticas</a>
+                <a href="http://localhost:8080/" class="button-link">Tabla con Notas</a>
+
+
+
+            
+
+
+            {% if data %}
+                
+
+
+                    <table>
+                        <tr><th> Fecha de Publicación</th>
+                            <th> Comuna</th>
+                            <th>Sector</th>
+                            <th>Cantidad Tipo Edad</th>
+                            <th>Foto</th>
+                        </tr>
+
+                        {% for aviso in data %}
+                            <tr>
+                                <td> {{aviso.fecha_ingreso}}</td>
+                                <td> {{aviso.comuna}}</td>
+                                <td>{{aviso.sector}}</td>
+                                <td> <p style="text-align: center;">{{aviso.cantidad}} {{aviso.tipo}}</p> <p style="text-align: center;">{{aviso.edad}} {{aviso.unidad}}</p> </td> 
+                                <td><img src = "{{ url_for('static', filename='uploads/' + aviso.foto_nombre) }}" alt = "{{ aviso.foto_nombre }}" style="width:200px;height:150px;"></td>
+                            </tr>
+                        {% endfor %}
+
+                    </table>
+                    
+            {% else %}
+
+                <h3> No hay ningun Anuncio Publicado </h3>
+                     
+            {% endif %}
+
+                    
+
+
+
+        </div>
+    </body>
+
+
+</html>

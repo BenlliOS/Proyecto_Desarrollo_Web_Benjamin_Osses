@@ -1,0 +1,1 @@
+Para poder runnear esta tarea se requiere de iniciar el proyecto de SpringBoot tareaweb desde el Spring Boot DashBoard de VSCode. Luego, runnear app.py. de esta forma tanto la parte de flask como la de springboot estaran simultaneamente runneando.
